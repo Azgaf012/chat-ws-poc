@@ -1,0 +1,53 @@
+@if (open()) {
+  <section class="panel" role="dialog" aria-label="Chat">
+    <header class="panel__header">
+      <div class="panel__title">
+        <span class="dot" [class.dot--on]="connected()"></span>
+        <span>Chat</span>
+      </div>
+      <button type="button" class="icon-btn" (click)="close()" aria-label="Cerrar chat">×</button>
+    </header>
+
+    <div #scrollHost class="panel__messages">
+      @for (msg of visibleMessages(); track trackById($index, msg)) {
+        <div [class]="bubbleClass(msg)">
+          @if (!isMine(msg)) {
+            <div class="bubble__sender">{{ msg.senderName }}</div>
+          }
+          <div class="bubble__content">{{ msg.content }}</div>
+        </div>
+      } @empty {
+        <p class="panel__empty">Envía un mensaje para iniciar la conversación.</p>
+      }
+    </div>
+
+    <form class="panel__footer" (submit)="onSubmit($event)">
+      <input
+        type="text"
+        class="panel__input"
+        placeholder="Escribe un mensaje…"
+        [ngModel]="draft()"
+        (ngModelChange)="draft.set($event)"
+        name="draft"
+        autocomplete="off"
+      />
+      <button type="submit" class="panel__send" [disabled]="!draft().trim() || !connected()">
+        Enviar
+      </button>
+    </form>
+  </section>
+}
+
+<button
+  type="button"
+  class="fab"
+  (click)="toggle()"
+  [attr.aria-expanded]="open()"
+  aria-label="Abrir chat"
+>
+  @if (open()) {
+    <span aria-hidden="true">×</span>
+  } @else {
+    <span aria-hidden="true">💬</span>
+  }
+</button>
